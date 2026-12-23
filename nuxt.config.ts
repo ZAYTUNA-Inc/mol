@@ -1,3 +1,6 @@
+import { copyFile } from "node:fs/promises";
+import { join } from "node:path";
+
 // Для GitHub Pages сайт лежит в подпапке (/mol/), базовый путь передаётся из CI
 const baseURL = process.env.NUXT_APP_BASE_URL || "/";
 
@@ -16,6 +19,15 @@ export default defineNuxtConfig({
 
   modules: ["@nuxt/eslint", "@nuxt/image", "@nuxt/ui", "@nuxtjs/i18n"],
   css: ["~/assets/css/main.css"],
+
+  hooks: {
+    "nitro:init"(nitro) {
+      nitro.hooks.hook("prerender:done", async () => {
+        const dir = nitro.options.output.publicDir;
+        await copyFile(join(dir, "200.html"), join(dir, "index.html"));
+      });
+    },
+  },
 
   i18n: {
     locales: [
